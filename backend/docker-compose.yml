@@ -1,0 +1,20 @@
+services:
+  # API: escuta o broker MQTT (somente leitura), guarda o estado no SQLite e gera os relatórios
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mqtt-manager-backend
+    hostname: mqtt-manager-backend
+    restart: unless-stopped
+    env_file:
+      - ./.env # copie de .env.example e preencha MQTT_PASS
+    environment:
+      - DB_PATH=/data/mqtt_manager.db
+    ports:
+      - "${BACKEND_PORT:-8000}:8000" # API + Swagger em /docs
+    volumes:
+      - mqtt-manager-data:/data
+
+volumes:
+  mqtt-manager-data: {}
