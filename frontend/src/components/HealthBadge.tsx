@@ -28,6 +28,7 @@ function tooltip(h: HealthDTO | null): string {
   if (!h) return "Sem dados de saúde ainda"
   return [
     `Broker: ${h.broker}`,
+    `API iniciada em ${formatDateTime(h.started_at)}`,
     h.connected ? `Conectado desde ${formatDateTime(h.connected_since)}` : "Sem conexão com o broker",
     `Última mensagem: ${h.last_message_at ? `${formatDateTime(h.last_message_at)} (há ${formatDuration(h.last_message_age_s)})` : "nenhuma ainda"}`,
     `Mensagens: ${formatNumber(h.messages_total)} · tópicos: ${formatNumber(h.topics_total)} · devices: ${formatNumber(h.devices_total)}`,

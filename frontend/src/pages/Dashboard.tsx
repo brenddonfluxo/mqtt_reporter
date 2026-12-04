@@ -62,7 +62,7 @@ export function Dashboard() {
             title="Mensagens recebidas"
             value={formatNumber(health?.messages_total)}
             icon={Activity}
-            hint="Desde que a API iniciou"
+            hint={health?.started_at ? `Desde ${formatDateTime(health.started_at)}` : "Desde que a API iniciou"}
           />
           <StatCard title="Tópicos monitorados" value={formatNumber(health?.topics_total)} icon={Hash} />
           <StatCard title="Última comunicação" value={formatDateTime(health?.last_message_at)} icon={Clock} compact />

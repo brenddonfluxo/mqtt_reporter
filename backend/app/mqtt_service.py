@@ -49,6 +49,7 @@ class MqttService:
         self._stop = threading.Event()
         self._flusher = threading.Thread(target=self._flush_loop, name="flusher", daemon=True)
 
+        self.started_at = utc_iso()
         self.messages_total = 0
         self.last_message_ts: float | None = None
         self.connected_since: float | None = None
@@ -163,6 +164,7 @@ class MqttService:
             stale_after_s=self.s.stale_after_s,
             reconnects=self.reconnects,
             last_error=self.last_error,
+            started_at=self.started_at,
             messages_total=self.messages_total,
             topics_total=topics,
             devices_total=devices,

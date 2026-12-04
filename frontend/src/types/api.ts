@@ -15,6 +15,7 @@ export interface HealthDTO {
   stale_after_s: number
   reconnects: number
   last_error: string | null
+  started_at: string
   messages_total: number
   topics_total: number
   devices_total: number

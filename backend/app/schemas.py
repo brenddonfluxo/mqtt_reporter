@@ -15,6 +15,7 @@ class HealthDTO(BaseModel):
     stale_after_s: int
     reconnects: int
     last_error: str | None
+    started_at: str  # quando o processo da API iniciou (não muda entre reconexões ao broker)
     messages_total: int  # mensagens recebidas desde que a API iniciou
     topics_total: int
     devices_total: int
