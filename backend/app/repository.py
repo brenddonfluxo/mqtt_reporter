@@ -38,6 +38,17 @@ def split_topic(topic: str) -> tuple[str, str]:
     return parts[0], parts[1] if len(parts) > 1 else ""
 
 
+# Prefixos onde vários tópicos compartilham o mesmo device físico, diferindo só no sufixo
+# após o primeiro "_" (ex.: 'uta2a2_co2_r' e 'uta2a2_ve_caudal' são o device 'uta2a2').
+_MULTI_TOPIC_DEVICE_PREFIXES = {"/microprocessador_utan_norteshopping"}
+
+
+def canonical_device_id(prefix: str, device_id: str) -> str:
+    if prefix in _MULTI_TOPIC_DEVICE_PREFIXES:
+        return device_id.split("_", 1)[0]
+    return device_id
+
+
 class Repository:
     def __init__(self, path: str, reset: bool = False):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -63,12 +74,13 @@ class Repository:
         """(devices, topics, última comunicação) dos prefixos monitorados."""
         marks = ",".join("?" * len(prefixes))
         with self._lock:
-            row = self._conn.execute(
-                f"SELECT COUNT(DISTINCT prefix || '|' || device_id), COUNT(*), MAX(last_seen) "
-                f"FROM topic_state WHERE prefix IN ({marks}) AND device_id <> ''",
+            rows = self._conn.execute(
+                f"SELECT prefix, device_id, last_seen FROM topic_state WHERE prefix IN ({marks}) AND device_id <> ''",
                 prefixes,
-            ).fetchone()
-        return row[0], row[1], row[2]
+            ).fetchall()
+        devices = {(prefix, canonical_device_id(prefix, dev_id)) for prefix, dev_id, _ in rows}
+        last_seen = max((last for _, _, last in rows), default=None)
+        return len(devices), len(rows), last_seen
 
     def list_devices(self, prefixes: list[str], q: str = "") -> list[DeviceGroupDTO]:
         """Um item por device (ID) em cada prefixo; filtra por ID, tópico ou payload."""
@@ -82,10 +94,11 @@ class Repository:
 
         devices: dict[tuple[str, str], dict] = {}
         for topic, prefix, dev_id, payload, count, first, last in rows:
-            d = devices.get((prefix, dev_id))
+            canonical_id = canonical_device_id(prefix, dev_id)
+            d = devices.get((prefix, canonical_id))
             if d is None:
-                devices[(prefix, dev_id)] = {
-                    "id": dev_id,
+                devices[(prefix, canonical_id)] = {
+                    "id": canonical_id,
                     "topic": topic,
                     "payload": payload,
                     "count": count,
