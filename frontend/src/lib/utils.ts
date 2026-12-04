@@ -25,8 +25,14 @@ export function formatDuration(seconds: number | null | undefined): string {
   return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}min`
 }
 
+/** Prefixos cujo nome de exibição não segue o padrão "microprocessador_X_...". */
+const GROUP_LABEL_OVERRIDES: Record<string, string> = {
+  "pge/tunel_vento": "TÚNEL VENTO",
+}
+
 /** "/microprocessador_qavac_norteshopping" -> "QAVAC" */
 export function groupLabel(prefix: string): string {
+  if (prefix in GROUP_LABEL_OVERRIDES) return GROUP_LABEL_OVERRIDES[prefix]
   const match = /microprocessador_([^_]+)_/.exec(prefix)
   return (match?.[1] ?? prefix.replace(/^\//, "")).toUpperCase()
 }

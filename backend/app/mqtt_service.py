@@ -123,7 +123,7 @@ class MqttService:
         try:
             rows = []
             for topic, p in batch.items():
-                prefix, dev = split_topic(topic)
+                prefix, dev = split_topic(topic, self.s.prefixes)
                 rows.append((topic, prefix, dev, format_payload(p.raw), p.count, p.first, p.last))
             self.repo.upsert_batch(rows)
         except Exception:

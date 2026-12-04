@@ -12,9 +12,14 @@ from app.schemas import DeviceGroupDTO
 
 HEADERS = ["ID", "Grupo", "Tópico", "Último payload", "Comunicações", "Última comunicação"]
 
+# Prefixos cujo nome de exibição não segue o padrão "microprocessador_X_...".
+_GROUP_LABEL_OVERRIDES = {"pge/tunel_vento": "TÚNEL VENTO"}
+
 
 def group_label(prefix: str) -> str:
     """'/microprocessador_qavac_norteshopping' -> 'QAVAC'"""
+    if prefix in _GROUP_LABEL_OVERRIDES:
+        return _GROUP_LABEL_OVERRIDES[prefix]
     parts = prefix.strip("/").split("_")
     return (parts[1] if len(parts) > 2 else prefix.strip("/")).upper()
 

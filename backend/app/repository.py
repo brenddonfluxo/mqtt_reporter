@@ -30,12 +30,20 @@ ON CONFLICT(topic) DO UPDATE SET
 """
 
 
-def split_topic(topic: str) -> tuple[str, str]:
-    """'/microprocessador_ve_x/ve_cor/attrs' -> ('/microprocessador_ve_x', 've_cor')."""
-    parts = topic.split("/")
-    if topic.startswith("/"):
-        return "/" + parts[1], parts[2] if len(parts) > 2 else ""
-    return parts[0], parts[1] if len(parts) > 1 else ""
+def split_topic(topic: str, prefixes: list[str]) -> tuple[str, str]:
+    """Casa `topic` contra os prefixos monitorados (o mais longo primeiro, para que um
+    prefixo mais específico vença um mais genérico) e retorna (prefixo, device_id), onde
+    device_id é o segmento do tópico logo após o prefixo.
+
+    '/microprocessador_ve_x/ve_cor/attrs' com prefixo '/microprocessador_ve_x' -> (esse prefixo, 've_cor')
+    'pge/tunel_vento/uta1/telemetry' com prefixo 'pge/tunel_vento' -> (esse prefixo, 'uta1')
+    Tópico que não casa com nenhum prefixo monitorado -> ("", "").
+    """
+    for prefix in sorted(prefixes, key=len, reverse=True):
+        if topic == prefix or topic.startswith(prefix + "/"):
+            rest = topic[len(prefix) :].lstrip("/").split("/")
+            return prefix, rest[0] if rest and rest[0] else ""
+    return "", ""
 
 
 # Prefixos onde vários tópicos compartilham o mesmo device físico, diferindo só no sufixo

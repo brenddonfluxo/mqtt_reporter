@@ -14,10 +14,11 @@ class Settings(BaseSettings):
     mqtt_pass: str | None = None
     mqtt_subscribe_topic: str = "#"
 
-    # Prefixos COM a barra inicial, separados por vírgula
+    # Prefixos monitorados, separados por vírgula; cada um vira um grupo exibido na tela.
+    # Não precisam começar com "/" — o prefixo é comparado literalmente contra o tópico recebido.
     monitored_prefixes: str = (
         "/microprocessador_qavac_norteshopping,/microprocessador_utan_norteshopping,"
-        "/microprocessador_ve_norteshopping,/microprocessador_meter_norteshopping"
+        "/microprocessador_ve_norteshopping,/microprocessador_meter_norteshopping,pge/tunel_vento"
     )
 
     stale_after_s: int = 120
