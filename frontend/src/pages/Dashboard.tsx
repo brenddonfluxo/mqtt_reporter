@@ -6,7 +6,7 @@ import { StatCard } from "@/components/StatCard"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useMonitor } from "@/hooks/useMonitor"
-import { api, useMock } from "@/services/api"
+import { api } from "@/services/api"
 import { formatDateTime, formatDuration, formatNumber } from "@/lib/utils"
 
 export function Dashboard() {
@@ -72,7 +72,7 @@ export function Dashboard() {
           <div className="ml-auto flex gap-2">
             <Button
               variant="outline"
-              disabled={useMock || backendDown}
+              disabled={backendDown}
               onClick={() => api.downloadReport("csv", query)}
               title={q ? "Exporta apenas os devices que correspondem ao filtro" : "Exporta todos os devices"}
             >
@@ -80,7 +80,7 @@ export function Dashboard() {
             </Button>
             <Button
               variant="outline"
-              disabled={useMock || backendDown}
+              disabled={backendDown}
               onClick={() => api.downloadReport("pdf", query)}
               title={q ? "Exporta apenas os devices que correspondem ao filtro" : "Exporta todos os devices"}
             >

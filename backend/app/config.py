@@ -14,7 +14,8 @@ class Settings(BaseSettings):
 
     # Prefixos COM a barra inicial, separados por vírgula
     monitored_prefixes: str = (
-        "/microprocessador_qavac_norteshopping,/microprocessador_utan_norteshopping,/microprocessador_ve_norteshopping"
+        "/microprocessador_qavac_norteshopping,/microprocessador_utan_norteshopping,"
+        "/microprocessador_ve_norteshopping,/microprocessador_meter_norteshopping"
     )
 
     stale_after_s: int = 120

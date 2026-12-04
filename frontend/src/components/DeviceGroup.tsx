@@ -1,9 +1,12 @@
-import { ChevronRight } from "lucide-react"
-import { useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { cn, formatDateTime, formatNumber, groupLabel } from "@/lib/utils"
 import type { DeviceDTO } from "@/types/api"
+
+const PAGE_SIZE_OPTIONS = [10, 50, 100] as const
 
 function compact(payload: string): string {
   try {
@@ -38,6 +41,18 @@ interface DeviceGroupProps {
 
 export function DeviceGroup({ prefix, devices, total, filtered }: DeviceGroupProps) {
   const [open, setOpen] = useState(true)
+  const [pageSize, setPageSize] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(10)
+  const [page, setPage] = useState(0)
+
+  const pageCount = Math.max(1, Math.ceil(devices.length / pageSize))
+
+  useEffect(() => {
+    setPage(0)
+  }, [devices, pageSize])
+
+  const start = page * pageSize
+  const pageDevices = devices.slice(start, start + pageSize)
+
   return (
     <Card className="overflow-hidden">
       <button
@@ -75,7 +90,7 @@ export function DeviceGroup({ prefix, devices, total, filtered }: DeviceGroupPro
                 </tr>
               </thead>
               <tbody>
-                {devices.map((d) => (
+                {pageDevices.map((d) => (
                   <tr key={d.topic} className="border-t align-top hover:bg-accent/40">
                     <td className="break-all px-4 py-3 font-semibold">{d.id}</td>
                     <td className="break-all px-4 py-3 font-mono text-xs text-muted-foreground">{d.topic}</td>
@@ -88,6 +103,50 @@ export function DeviceGroup({ prefix, devices, total, filtered }: DeviceGroupPro
                 ))}
               </tbody>
             </table>
+
+            <div className="flex flex-wrap items-center gap-3 border-t px-5 py-3 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <span>Mostrar</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value) as (typeof PAGE_SIZE_OPTIONS)[number])}
+                  className="h-8 rounded-md border border-input bg-card px-2 text-sm"
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+                <span>por página</span>
+              </div>
+
+              <div className="ml-auto flex items-center gap-3">
+                <span>
+                  {start + 1}–{Math.min(start + pageSize, devices.length)} de {devices.length}
+                </span>
+                <div className="flex gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page === 0}
+                    onClick={() => setPage((p) => Math.max(0, p - 1))}
+                    aria-label="Página anterior"
+                  >
+                    <ChevronLeft />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= pageCount - 1}
+                    onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+                    aria-label="Próxima página"
+                  >
+                    <ChevronRight />
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
         ))}
     </Card>

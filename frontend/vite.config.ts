@@ -5,7 +5,7 @@ import { defineConfig, loadEnv } from "vite"
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "")
-  // Backend FastAPI local (usado só quando VITE_USE_MOCK=false)
+  // Backend FastAPI local
   const apiTarget = env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8000"
 
   return {
