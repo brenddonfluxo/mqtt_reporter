@@ -1,5 +1,7 @@
 from functools import lru_cache
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,12 +23,21 @@ class Settings(BaseSettings):
     stale_after_s: int = 120
     flush_interval_s: float = 2.0
     reset_on_start: bool = False
-    report_timezone: str = "America/Bahia"
+    report_timezone: str = "America/Sao_Paulo"
     db_path: str = "./data/mqtt_manager.db"
 
     @property
     def prefixes(self) -> list[str]:
         return [p.strip() for p in self.monitored_prefixes.split(",") if p.strip()]
+
+    @field_validator("report_timezone")
+    @classmethod
+    def _validate_timezone(cls, v: str) -> str:
+        try:
+            ZoneInfo(v)
+        except ZoneInfoNotFoundError as e:
+            raise ValueError(f"REPORT_TIMEZONE inválido: {v!r} não é um fuso IANA conhecido (ex.: America/Sao_Paulo)") from e
+        return v
 
 
 @lru_cache
