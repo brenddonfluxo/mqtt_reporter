@@ -2,10 +2,26 @@ import { cn, formatDateTime, formatDuration, formatNumber } from "@/lib/utils"
 import type { HealthDTO } from "@/types/api"
 
 const STYLES = {
-  online: { label: "MQTT conectado", box: "border-success/40 bg-success/10 text-success", dot: "bg-success animate-pulse" },
-  stale: { label: "MQTT conectado, sem mensagens", box: "border-warning/40 bg-warning/10 text-warning", dot: "bg-warning" },
-  offline: { label: "MQTT desconectado", box: "border-destructive/40 bg-destructive/10 text-destructive", dot: "bg-destructive" },
-  down: { label: "Backend inacessível", box: "border-destructive/40 bg-destructive/10 text-destructive", dot: "bg-destructive" },
+  online: {
+    label: "MQTT conectado",
+    box: "border-success/30 bg-success/10 text-success",
+    dot: "bg-success animate-pulse",
+  },
+  stale: {
+    label: "MQTT conectado, sem mensagens",
+    box: "border-warning/30 bg-warning/10 text-warning",
+    dot: "bg-warning",
+  },
+  offline: {
+    label: "MQTT desconectado",
+    box: "border-destructive/30 bg-destructive/10 text-destructive",
+    dot: "bg-destructive",
+  },
+  down: {
+    label: "Backend inacessível",
+    box: "border-destructive/30 bg-destructive/10 text-destructive",
+    dot: "bg-destructive",
+  },
 } as const
 
 function tooltip(h: HealthDTO | null): string {

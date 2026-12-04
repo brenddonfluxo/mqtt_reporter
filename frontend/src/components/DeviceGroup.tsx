@@ -1,8 +1,8 @@
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { Pagination } from "@/components/ui/pagination"
 import { cn, formatDateTime, formatNumber, groupLabel } from "@/lib/utils"
 import type { DeviceDTO } from "@/types/api"
 
@@ -23,7 +23,7 @@ function PayloadCell({ payload }: { payload: string }) {
       onClick={() => setOpen((v) => !v)}
       title={open ? "Clique para recolher" : "Clique para expandir"}
       className={cn(
-        "cursor-pointer rounded-md border bg-muted px-2.5 py-1.5 font-mono text-xs leading-snug",
+        "cursor-pointer rounded-lg border bg-muted px-2.5 py-1.5 font-mono text-xs leading-snug",
         open ? "whitespace-pre-wrap break-all" : "truncate",
       )}
     >
@@ -57,7 +57,7 @@ export function DeviceGroup({ prefix, devices, total, filtered }: DeviceGroupPro
     <Card className="overflow-hidden">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 px-5 py-4 text-left hover:bg-accent/50"
+        className="flex w-full items-center gap-3 px-7 py-5 text-left hover:bg-muted/60"
       >
         <ChevronRight className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-90")} />
         <span className="text-base font-semibold">{groupLabel(prefix)}</span>
@@ -67,86 +67,56 @@ export function DeviceGroup({ prefix, devices, total, filtered }: DeviceGroupPro
 
       {open &&
         (devices.length === 0 ? (
-          <div className="border-t px-5 py-8 text-center text-sm text-muted-foreground">
+          <div className="border-t px-7 py-10 text-center text-sm text-muted-foreground">
             {total ? "Nenhum device corresponde ao filtro." : "Nenhum device se comunicou ainda."}
           </div>
         ) : (
-          <div className="overflow-x-auto border-t">
-            <table className="w-full table-fixed text-sm">
-              <colgroup>
-                <col className="w-[18%]" />
-                <col className="w-[27%]" />
-                <col className="w-[30%]" />
-                <col className="w-[10%]" />
-                <col className="w-[15%]" />
-              </colgroup>
-              <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2.5 font-semibold">ID</th>
-                  <th className="px-4 py-2.5 font-semibold">Tópico</th>
-                  <th className="px-4 py-2.5 font-semibold">Último payload</th>
-                  <th className="px-4 py-2.5 text-right font-semibold">Comunicações</th>
-                  <th className="px-4 py-2.5 font-semibold">Última comunicação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageDevices.map((d) => (
-                  <tr key={d.topic} className="border-t align-top hover:bg-accent/40">
-                    <td className="break-all px-4 py-3 font-semibold">{d.id}</td>
-                    <td className="break-all px-4 py-3 font-mono text-xs text-muted-foreground">{d.topic}</td>
-                    <td className="px-4 py-3">
-                      <PayloadCell payload={d.payload} />
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">{formatNumber(d.count)}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{formatDateTime(d.last_seen)}</td>
+          <div>
+            <div className="overflow-x-auto border-t">
+              <table className="w-full table-fixed text-sm">
+                <colgroup>
+                  <col className="w-[18%]" />
+                  <col className="w-[27%]" />
+                  <col className="w-[30%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[15%]" />
+                </colgroup>
+                <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-5 py-3.5 font-semibold">ID</th>
+                    <th className="px-5 py-3.5 font-semibold">Tópico</th>
+                    <th className="px-5 py-3.5 font-semibold">Último payload</th>
+                    <th className="px-5 py-3.5 text-right font-semibold">Comunicações</th>
+                    <th className="px-5 py-3.5 font-semibold">Última comunicação</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="flex flex-wrap items-center gap-3 border-t px-5 py-3 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <span>Mostrar</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => setPageSize(Number(e.target.value) as (typeof PAGE_SIZE_OPTIONS)[number])}
-                  className="h-8 rounded-md border border-input bg-card px-2 text-sm"
-                >
-                  {PAGE_SIZE_OPTIONS.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
+                </thead>
+                <tbody>
+                  {pageDevices.map((d) => (
+                    <tr key={d.topic} className="border-t align-top hover:bg-muted/40">
+                      <td className="break-all px-5 py-4 font-semibold">{d.id}</td>
+                      <td className="break-all px-5 py-4 font-mono text-xs text-muted-foreground">{d.topic}</td>
+                      <td className="px-5 py-4">
+                        <PayloadCell payload={d.payload} />
+                      </td>
+                      <td className="px-5 py-4 text-right tabular-nums">{formatNumber(d.count)}</td>
+                      <td className="whitespace-nowrap px-5 py-4 text-xs text-muted-foreground">
+                        {formatDateTime(d.last_seen)}
+                      </td>
+                    </tr>
                   ))}
-                </select>
-                <span>por página</span>
-              </div>
-
-              <div className="ml-auto flex items-center gap-3">
-                <span>
-                  {start + 1}–{Math.min(start + pageSize, devices.length)} de {devices.length}
-                </span>
-                <div className="flex gap-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={page === 0}
-                    onClick={() => setPage((p) => Math.max(0, p - 1))}
-                    aria-label="Página anterior"
-                  >
-                    <ChevronLeft />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= pageCount - 1}
-                    onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-                    aria-label="Próxima página"
-                  >
-                    <ChevronRight />
-                  </Button>
-                </div>
-              </div>
+                </tbody>
+              </table>
             </div>
+
+            <Pagination
+              page={page}
+              pageCount={pageCount}
+              pageSize={pageSize}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              total={devices.length}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => setPageSize(size as (typeof PAGE_SIZE_OPTIONS)[number])}
+            />
           </div>
         ))}
     </Card>

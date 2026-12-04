@@ -33,10 +33,10 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b bg-card/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-3.5">
+      <header className="sticky top-0 z-10 border-b border-border/70 bg-background/85 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-4">
           <div className="mr-auto">
-            <h1 className="text-lg font-bold leading-tight">MQTT Manager</h1>
+            <h1 className="text-lg font-bold tracking-tight">MQTT Manager</h1>
             <p className="text-xs text-muted-foreground">Relatório de devices · somente leitura</p>
           </div>
           <HealthBadge health={health} backendDown={backendDown} />
@@ -45,12 +45,25 @@ export function Dashboard() {
 
       <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
         {banner && (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">{banner}</div>
+          <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {banner}
+          </div>
         )}
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Devices que comunicaram" value={formatNumber(health?.devices_total)} icon={Server} hint="Microprocessador" />
-          <StatCard title="Mensagens recebidas" value={formatNumber(health?.messages_total)} icon={Activity} hint="Desde que a API iniciou" />
+          <StatCard
+            title="Devices que comunicaram"
+            value={formatNumber(health?.devices_total)}
+            icon={Server}
+            hint="Microprocessador"
+            variant="ink"
+          />
+          <StatCard
+            title="Mensagens recebidas"
+            value={formatNumber(health?.messages_total)}
+            icon={Activity}
+            hint="Desde que a API iniciou"
+          />
           <StatCard title="Tópicos monitorados" value={formatNumber(health?.topics_total)} icon={Hash} />
           <StatCard title="Última comunicação" value={formatDateTime(health?.last_message_at)} icon={Clock} compact />
         </section>
